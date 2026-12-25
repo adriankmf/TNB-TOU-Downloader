@@ -3,7 +3,7 @@
 Windows desktop app that downloads your 30-minute TOU smart-meter readings from the myTNB
 **Smart Living** portal into Excel (one file per account) and shows them on a built-in dashboard.
 
-Version 2.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 2.0.1_ppfoong_mod2 See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 > Personal tool, not affiliated with or endorsed by TNB. It uses your own myTNB login and reads
 > the same data you see on the myTNB website.
@@ -126,12 +126,12 @@ email, account numbers and readings never end up in git.
   not roam with a Windows domain profile, and if you copy the app folder to another PC, that PC
   asks for the password once.
 - It is saved only after myTNB accepts the login. **Settings → Sign out** deletes it.
-- Your login and readings go only to myTNB (the dashboard downloads the Chart.js library from
-  cdnjs, nothing more). No account number, meter ID or email is built into the code.
+- Your login and readings go only to myTNB. The dashboard's chart library (Chart.js 4.6.4, MIT) is
+  included in `ui\`, so the app window loads nothing from the internet. No account number, meter ID
+  or email is built into the code.
 
 ## Troubleshooting
 
 - **"browser profile is busy"**: another Chrome window is using `browser_profile\`. Close it and try again.
 - **"myTNB is under maintenance"**: TNB's website is down for maintenance. Sync again later.
 - **Login fails**: check the password on the myTNB website, then sign in again (Settings → Sign out).
-- **Charts empty**: Chart.js loads from the internet (cdnjs). The data in Excel is not affected.

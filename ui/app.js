@@ -131,7 +131,8 @@ async function loadDashboard() {
   $("statusLatest").textContent = `Data up to ${k.latest}  ·  ${k.rows.toLocaleString()} readings since ${k.first.slice(0, 10)}`;
   $("kTotal").textContent = `${fmt(k.total_kwh)} kWh`;
   $("kDays").textContent = `${k.days} day${k.days === 1 ? "" : "s"}`;
-  $("kAvg").textContent = `${fmt(k.avg_daily_kwh, 1)} kWh`;
+  $("kAvg").textContent = k.avg_daily_kwh == null ? "–" : `${fmt(k.avg_daily_kwh, 1)} kWh`;
+  $("kMin").textContent = k.min_day ? `Lowest: ${fmt(k.min_day_kwh, 1)} kWh on ${k.min_day}` : "";
   $("kMax").textContent = k.max_day ? `Highest: ${fmt(k.max_day_kwh, 1)} kWh on ${k.max_day}` : "";
   $("kPeak").textContent = `${k.peak_pct}%`;
   $("kPeakKwh").textContent = `${fmt(k.peak_kwh)} kWh in peak hours`;
@@ -160,6 +161,20 @@ function baseOptions(stacked, unit = "kWh") {
   };
 }
 
+/* Stacked peak/off-peak bars: same options plus a Total line under the tooltip. */
+function totalOptions() {
+  const options = baseOptions(true);
+  options.plugins.tooltip.callbacks.footer = (items) => {
+    if (!items.length) return "";
+    const i = items[0].dataIndex;
+    // Sum from the data, not the tooltip items, so hiding a series in the legend keeps the true total.
+    // Add the values as shown (2 decimals), so the lines in the tooltip always add up.
+    const total = items[0].chart.data.datasets.reduce((sum, set) => sum + Number((set.data[i] || 0).toFixed(2)), 0);
+    return `Total: ${total.toFixed(2)} kWh`;
+  };
+  return options;
+}
+
 function upsert(id, config) {
   if (typeof Chart === "undefined") return;
   if (charts[id]) charts[id].destroy();
@@ -167,17 +182,17 @@ function upsert(id, config) {
 }
 
 function drawCharts(d) {
-  if (typeof Chart === "undefined") { toast("Charts need internet (Chart.js could not load).", "err"); return; }
+  if (typeof Chart === "undefined") { toast("Charts could not load: ui/chart.umd.min.js is missing.", "err"); return; }
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   const bar = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 3, maxBarThickness: 28 });
 
-  upsert("dailyChart", { type: "bar", data: { labels: d.daily.labels.map((s) => s.slice(5)),
+  upsert("dailyChart", { type: "bar", data: { labels: d.daily.labels.map((s) => s.slice(5)), 
     datasets: [bar("Peak", d.daily.peak, COLORS.peak), bar("Off-peak", d.daily.offpeak, COLORS.off)] },
-    options: baseOptions(true) });
+    options: totalOptions() });
 
   upsert("monthlyChart", { type: "bar", data: { labels: d.monthly.labels,
     datasets: [bar("Peak", d.monthly.peak, COLORS.peak), bar("Off-peak", d.monthly.offpeak, COLORS.off)] },
-    options: baseOptions(true) });
+    options: totalOptions() });
 
   upsert("splitChart", { type: "doughnut", data: { labels: ["Peak", "Off-peak"],
     datasets: [{ data: [d.kpi.peak_kwh, d.kpi.offpeak_kwh], backgroundColor: [COLORS.peak, COLORS.off], borderWidth: 0 }] },

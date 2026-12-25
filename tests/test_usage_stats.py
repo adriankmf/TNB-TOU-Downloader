@@ -1,4 +1,6 @@
+import re
 from datetime import date, datetime
+from pathlib import Path
 
 import pandas as pd
 
@@ -49,3 +51,20 @@ def test_summarise_shapes_and_totals():
 
 def test_summarise_empty():
     assert usage_stats.summarise(pd.DataFrame(columns=["Timestamp", "kWh", "RatePlan", "Category"]))["empty"]
+
+def test_summarise_lowest_and_average_ignore_incomplete_days():
+    rows = make_days(date(2026, 10, 1), date(2026, 10, 4), kwh=0.5)
+    partial = make_days(date(2026, 10, 4), date(2026, 10, 5), kwh=0.5)[:4]  # 2 hours only
+    k = usage_stats.summarise(frame(rows + partial), "30")["kpi"]
+    assert k["min_day_kwh"] == 24.0 and k["min_day"] != "2026-10-04"
+    assert k["avg_daily_kwh"] == 24.0
+    assert k["days"] == 4 and k["total_kwh"] == 74.0
+
+    none_complete = usage_stats.summarise(frame(partial), "30")["kpi"]
+    assert none_complete["min_day"] is None and none_complete["avg_daily_kwh"] is None
+
+
+def test_app_window_loads_only_local_scripts():
+    ui = Path(__file__).parent.parent / "ui"
+    sources = re.findall(r'<script src="([^"]+)"', (ui / "index.html").read_text(encoding="utf-8"))
+    assert sources and all((ui / src).is_file() for src in sources)

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TNB Smart Sync</title>
 <link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -77,7 +77,9 @@
     <div class="spacer"></div>
     <div class="segmented" id="rangeSeg">
       <button data-range="30" class="active">30 days</button>
+      <button data-range="60">60 days</button>
       <button data-range="90">90 days</button>
+      <button data-range="180">180 days</button>
       <button data-range="365">1 year</button>
       <button data-range="all">All</button>
     </div>
@@ -94,7 +96,7 @@
     <div id="dashboard">
       <div class="kpis">
         <div class="kpi"><div class="kpi-label">Total usage</div><div class="kpi-value" id="kTotal">–</div><div class="kpi-sub" id="kDays"></div></div>
-        <div class="kpi"><div class="kpi-label">Average per day</div><div class="kpi-value" id="kAvg">–</div><div class="kpi-sub" id="kMax"></div></div>
+        <div class="kpi"><div class="kpi-label">Average per day</div><div class="kpi-value" id="kAvg">–</div><div class="kpi-sub" id="kMax"></div><div class="kpi-sub" id="kMin"></div></div>
         <div class="kpi peak"><div class="kpi-label">Peak share</div><div class="kpi-value" id="kPeak">–</div><div class="kpi-sub" id="kPeakKwh"></div></div>
         <div class="kpi off"><div class="kpi-label">Off-peak</div><div class="kpi-value" id="kOff">–</div><div class="kpi-sub" id="kEst"></div></div>
       </div>
