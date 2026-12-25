@@ -1,5 +1,30 @@
 # Changelog
 
+## v2.0.1_ppfoong_mod2 — 25 Dec 2026
+### New
+- **Added total in tooltip of Daily Usage and Monthly Totals bars** Beside Peak and Off-peak information,
+  now also display the Total of them at the tooltip.
+
+- **Moved Chart.js from online to offline** Bundled in Chart.js 4.6.4 so that it will work locally even 
+  without Internet connection.
+
+### Fixed
+- **Disregard incomplete daily data in average and minimum kWh calculation** Now the average and minimum 
+  kWh only count on complete daily data. This will eliminate exceptionally low average and/or minimum kWh
+  value caused by partially downloaded daily data.
+
+## v2.0.1_ppfoong_mod — 7 Nov 2026
+
+### New
+- **Added more selections for data range** Added buttons for 60 and 180 days range.
+
+- **Added display of lowest kWh information** Beside showing the highest kWh information, also show 
+  the lowest kWh information.
+
+### Fixed
+- **Fixed and extended public holidays** Fixed the bug in determining public holidays for off-peak usage.
+  Also extended the public holidays table until 2030.
+
 ## v2.0.1 — 30 Oct 2026
 
 ### New

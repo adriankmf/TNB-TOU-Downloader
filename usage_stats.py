@@ -86,17 +86,19 @@ def summarise(df: pd.DataFrame, range_key: str = "30") -> dict:
     total = float(window[COL_KWH].sum())
     peak_total = float(window.loc[window["peak"], COL_KWH].sum())
     daily_totals = daily.sum(axis=1)
+    # Lowest day and daily average: only days with all 48 readings, a partial day looks falsely low.
+    full_totals = daily_totals[daily_totals.index.isin(complete_days)]
     return {
         "empty": False,
         "range": range_key,
         "kpi": {
             "total_kwh": round(total, 2),
-            "avg_daily_kwh": round(float(daily_totals.mean()), 2) if len(daily_totals) else 0,
+            "avg_daily_kwh": round(float(full_totals.mean()), 2) if len(full_totals) else None,
             "peak_pct": round(100 * peak_total / total, 1) if total else 0,
             "peak_kwh": round(peak_total, 2),
             "offpeak_kwh": round(total - peak_total, 2),
-            "min_day": str(daily_totals.idxmin()) if len(daily_totals) else None,
-            "min_day_kwh": round(float(daily_totals.min()), 2) if len(daily_totals) else 0,
+            "min_day": str(full_totals.idxmin()) if len(full_totals) else None,
+            "min_day_kwh": round(float(full_totals.min()), 2) if len(full_totals) else None,
             "max_day": str(daily_totals.idxmax()) if len(daily_totals) else None,
             "max_day_kwh": round(float(daily_totals.max()), 2) if len(daily_totals) else 0,
             "days": int(len(daily_totals)),
